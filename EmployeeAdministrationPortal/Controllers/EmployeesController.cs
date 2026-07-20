@@ -107,7 +107,7 @@ namespace EmployeeAdministrationPortal.Controllers
 
             if (!deleted)
             {
-                return NotFound();
+                return NotFound("Employee not found");
             }
 
             return Ok();

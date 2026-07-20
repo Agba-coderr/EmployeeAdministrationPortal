@@ -79,7 +79,7 @@ namespace EmployeeAdministrationPortal.Repositories
 
         public bool EmailExists(string email)
         {
-            return dbContext.Employees.Any(x => x.Email == email);
+            return  dbContext.Employees.Any(x => x.Email == email);
         }
 
         public bool PhoneExists(string? phone)
