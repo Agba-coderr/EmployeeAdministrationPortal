@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EmployeeAdministrationPortal.Migrations
 {
     /// <inheritdoc />
-    public partial class intialmigration : Migration
+    public partial class Intialmigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

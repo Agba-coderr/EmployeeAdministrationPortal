@@ -13,7 +13,7 @@ namespace EmployeeAdministrationPortal.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20260715173045_intial migration")]
-    partial class intialmigration
+    partial class Intialmigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

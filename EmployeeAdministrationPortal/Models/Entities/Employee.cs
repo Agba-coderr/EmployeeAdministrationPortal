@@ -1,5 +1,10 @@
-﻿namespace EmployeeAdministrationPortal.Models.Entities
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace EmployeeAdministrationPortal.Models.Entities
 {
+    [Index(nameof(Email), IsUnique = true)]
+    [Index(nameof(Phone), IsUnique = true)]
+
     public class Employee
     {
         public Guid Id { get; set; }

@@ -1,6 +1,7 @@
 ﻿using EmployeeAdministrationPortal.Data;
 using EmployeeAdministrationPortal.Models;
 using EmployeeAdministrationPortal.Models.Entities;
+using EmployeeAdministrationPortal.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,37 +12,48 @@ namespace EmployeeAdministrationPortal.Controllers
     [ApiController] //tells the framework that this is an API controller and not a MVC controller. It is designed to handle API requests and responses, and it provides features like automatic model validation, routing, and response formatting.
     public class EmployeesController : ControllerBase
     {
-        private readonly ApplicationDbContext dbContext;
+        private readonly IEmployeeRepository employeeRepository;
 
-        public EmployeesController(ApplicationDbContext dbContext)
+        public EmployeesController(IEmployeeRepository employeeRepository)
         {
-            this.dbContext = dbContext;
+            this.employeeRepository = employeeRepository;
         }
 
         [HttpGet] //this attribute indicates that this method will handle HTTP GET requests. When a client sends a GET request to the specified route, this method will be invoked. It is an attribute that helps define the behavior of the API endpoint.
         public IActionResult GetAllEmployees()
-        {
-           var allEmployees =  dbContext.Employees.ToList(); //same as List<Employee> allEmployees = dbContext.Employees.ToList(); //this line of code retrieves all the records from the Employees table in the database and converts them into a list of Employee objects. The ToList() method is used to execute the query and return the results as a List<Employee>.
-            return Ok(allEmployees);
+        { 
+            var employees = employeeRepository.GetAllEmployees();
+
+            return Ok(employees);
         }
 
         [HttpGet]
         [Route("{id:guid}")] //this attribute specifies that this method will handle GET requests to the route api/employees/{id}, where {id} is a placeholder for the employee's unique identifier. When a client sends a GET request to this route with a specific id, this method will be invoked.
         public IActionResult GetEmployeeById(Guid id)
         {
-           var employee = dbContext.Employees.Find(id);
+            var employee = employeeRepository.GetEmployeeById(id);
 
-           if (employee == null)
-           {
-               return NotFound(); //this returns a 404 Not Found response to the client, indicating that the requested resource (employee) was not found in the database.
-           }
+            if (employee == null)
+            {
+                return NotFound();
+            }
 
-           return Ok(employee);
+            return Ok(employee);
         }
 
         [HttpPost]
         public IActionResult AddEmployee(AddEmployeeDto addEmployeeDto)
         {
+            if (employeeRepository.EmailExists(addEmployeeDto.Email))
+            {
+                return BadRequest("Email already exists");
+            }
+
+            if (employeeRepository.PhoneExists(addEmployeeDto.Phone))
+            {
+                return BadRequest("Phone number already exists");
+            }
+
             var employeeEntity = new Employee()
             {
                 Name = addEmployeeDto.Name,
@@ -50,28 +62,39 @@ namespace EmployeeAdministrationPortal.Controllers
                 Salary = addEmployeeDto.Salary
             };
 
-            dbContext.Employees.Add(employeeEntity);
-            dbContext.SaveChanges();
+            var employee = employeeRepository.AddEmployee(employeeEntity);
 
-            return Ok(employeeEntity);
+            return Ok(employee);
         }
 
         [HttpPut]
         [Route("{id:guid}")]
         public IActionResult UpdateEmployee(Guid id, UpdateEmployeeDto updateEmployeeDto)
         {
-            var employee = dbContext.Employees.Find(id);
+            if (employeeRepository.EmailExists(id, updateEmployeeDto.Email))
+            {
+                return BadRequest("Email already exists");
+            }
+
+            if (employeeRepository.PhoneExists(id, updateEmployeeDto.Phone))
+            {
+                return BadRequest("Phone number already exists");
+            }
+
+            var employeeEntity = new Employee
+            {
+                Name = updateEmployeeDto.Name,
+                Email = updateEmployeeDto.Email,
+                Phone = updateEmployeeDto.Phone,
+                Salary = updateEmployeeDto.Salary
+            };
+
+            var employee = employeeRepository.UpdateEmployee(id, employeeEntity);
+
             if (employee == null)
             {
                 return NotFound();
             }
-
-            employee.Name = updateEmployeeDto.Name;
-            employee.Email = updateEmployeeDto.Email;
-            employee.Phone = updateEmployeeDto.Phone;
-            employee.Salary = updateEmployeeDto.Salary;
-
-            dbContext.SaveChanges();
 
             return Ok(employee);
         }
@@ -80,14 +103,12 @@ namespace EmployeeAdministrationPortal.Controllers
         [Route("{id:guid}")]
         public IActionResult DeleteEmployee(Guid id)
         {
-            var employee = dbContext.Employees.Find(id);
-            if (employee == null)
+            var deleted = employeeRepository.DeleteEmployee(id);
+
+            if (!deleted)
             {
                 return NotFound();
             }
-
-            dbContext.Employees.Remove(employee);
-            dbContext.SaveChanges();
 
             return Ok();
         }
